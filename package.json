@@ -31,7 +31,7 @@
     "@actions/github": "^9.1.1",
     "@actions/glob": "^0.7.0",
     "@actions/http-client": "^4.0.1",
-    "minimatch": "^10.2.5"
+    "minimatch": "^11.0.10"
   },
   "devDependencies": {
     "@jest/globals": "^30.5.1",
@@ -48,5 +48,10 @@
     "ts-jest": "^29.4.9",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.0"
+  },
+  "overrides": {
+    "@actions/glob": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
