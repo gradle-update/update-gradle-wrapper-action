@@ -15,7 +15,19 @@
 import * as core from '@actions/core';
 
 import {HttpClient} from '@actions/http-client';
-import {TypedResponse} from '@actions/http-client/lib/interfaces';
+import type {TypedResponse} from '@actions/http-client/lib/interfaces';
+
+const ALLOWED_CHECKSUM_HOSTS = ['services.gradle.org', 'downloads.gradle.org'];
+// Deliberately strict allowlist for the version reported by the release API.
+// The value ends up in the branch name, git refspec, Gradle arguments and PR
+// text, so anything unexpected (whitespace, slashes, a leading dash that could
+// be read as an option) is rejected up front. Accepted shapes are e.g. 8.5,
+// 8.5.1, 7.0-rc-2, 8.0-milestone-1. The trade-off is that a future change in
+// Gradle's versioning scheme (or a snapshot-style version containing `+`)
+// makes the action fail until this pattern is updated: failing loudly is
+// preferred over letting unvetted data through.
+const VERSION_PATTERN = /^\d+(\.\d+){1,2}(-[0-9A-Za-z]+)*$/;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/i;
 
 export interface Release {
   version: string;
@@ -41,11 +53,7 @@ interface ReleaseData {
 }
 
 export class Releases {
-  private client: HttpClient;
-
-  constructor() {
-    this.client = new HttpClient('Update Gradle Wrapper Action');
-  }
+  private client = new HttpClient('Update Gradle Wrapper Action');
 
   async fetchReleaseInformation(releaseChannel: string) {
     const requestUrl =
@@ -70,6 +78,10 @@ export class Releases {
 
       const version = data.version;
       core.debug(`version ${version}`);
+
+      if (typeof version !== 'string' || !VERSION_PATTERN.test(version)) {
+        throw new Error(`Unexpected Gradle version: ${String(version)}`);
+      }
 
       core.debug(`checksumUrl: ${data.checksumUrl}`);
       const distBinChecksum = await this.fetch(data.checksumUrl);
@@ -99,12 +111,37 @@ export class Releases {
   }
 
   private async fetch(url: string): Promise<string> {
-    const response = await this.client.get(url);
-    core.debug(`statusCode: ${response.message.statusCode}`);
+    this.assertTrustedUrl(url);
 
-    const body = await response.readBody();
+    const response = await this.client.get(url);
+    const statusCode = response.message.statusCode ?? 0;
+    core.debug(`statusCode: ${statusCode}`);
+
+    const body = (await response.readBody()).trim();
     core.debug(`body: ${body}`);
 
+    if (statusCode < 200 || statusCode >= 300) {
+      throw new Error(
+        `Unable to fetch checksum from ${url}: HTTP ${statusCode}`
+      );
+    }
+
+    if (!SHA256_PATTERN.test(body)) {
+      throw new Error(`Invalid SHA-256 checksum received from ${url}`);
+    }
+
     return body;
+  }
+
+  private assertTrustedUrl(url: string) {
+    const parsed = URL.canParse(url) ? new URL(url) : undefined;
+
+    if (
+      !parsed ||
+      parsed.protocol !== 'https:' ||
+      !ALLOWED_CHECKSUM_HOSTS.includes(parsed.hostname)
+    ) {
+      throw new Error(`Untrusted checksum URL: ${url}`);
+    }
   }
 }

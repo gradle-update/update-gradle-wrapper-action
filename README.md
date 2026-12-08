@@ -1,6 +1,6 @@
 # Update Gradle Wrapper Action
 
-![CI](https://github.com/gradle-update/update-gradle-wrapper-action/workflows/CI/badge.svg)
+[![CI](https://github.com/gradle-update/update-gradle-wrapper-action/actions/workflows/ci.yml/badge.svg)](https://github.com/gradle-update/update-gradle-wrapper-action/actions/workflows/ci.yml)
 
 This action keeps the [Gradle
 Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html) script in
@@ -8,7 +8,7 @@ your projects up-to-date to the latest release.
 
 Schedule an automatic daily or weekly workflow: as soon
 as a new Gradle release is available, the action will open a PR ready to be
-merged. It's like [Dependabot](https://github.com/dependabot) for Gradle Wrapper. 🤖✨
+merged. It's like [Dependabot](https://docs.github.com/en/code-security/dependabot) for Gradle Wrapper. 🤖✨
 
 ![Pull
 Request](https://user-images.githubusercontent.com/316923/93274006-8922ef80-f7b9-11ea-8ec7-85c2704270eb.png
@@ -17,7 +17,9 @@ Request](https://user-images.githubusercontent.com/316923/93274006-8922ef80-f7b9
 ## Table of Contents
 
 - [Usage](#usage)
-- [Why shoud I use this action?](#why-should-i-use-this-action)
+- [Why should I use this action?](#why-should-i-use-this-action)
+  - [Hygiene](#hygiene)
+  - [Security](#security)
 - [Action inputs](#action-inputs)
   - [`repo-token`](#repo-token)
   - [`reviewers`](#reviewers)
@@ -44,6 +46,8 @@ Request](https://user-images.githubusercontent.com/316923/93274006-8922ef80-f7b9
   - [Running CI workflows in Pull Requests created by the action](#running-ci-workflows-in-pull-requests-created-by-the-action)
   - [Android Studio warning about `distributionSha256Sum`](#android-studio-warning-about-distributionsha256sum)
 - [Debugging](#debugging)
+- [Changelog](#changelog)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Usage
@@ -82,10 +86,10 @@ Check the detailed description of [action inputs](#action-inputs) and some more
 
 ## Why should I use this action?
 
-Gradle Wrapper is the recommended way to setup Gradle in your project. The
+Gradle Wrapper is the recommended way to set up Gradle in your project. The
 Wrapper is a script that downloads and invokes a declared Gradle version. By
 checking the Wrapper into version control you make the build process more
-standardised, easy and reliable.
+standardized, easy and reliable.
 
 Maintaining dependencies up-to-date is regarded as a good practice, and the
 build system files should be no exception. Unfortunately, often times developers
@@ -115,7 +119,7 @@ description](https://user-images.githubusercontent.com/316923/93386801-8af7bc00-
 
 ### Security
 
-At the hearth of the Gradle Wrapper script is a `.jar` binary blob of executable
+At the heart of the Gradle Wrapper script is a `.jar` binary blob of executable
 code. Checking that blob into a repository makes the developer experience quite
 convenient but has important security implications.
 
@@ -147,12 +151,12 @@ This is the list of supported inputs:
 | [`paths`](#paths) | List of paths where to search for Gradle Wrapper files (comma or newline-separated). | No | (empty) |
 | [`paths-ignore`](#paths-ignore) | List of paths to be excluded when searching for Gradle Wrapper files (comma or newline-separated). | No | (empty) |
 | [`set-distribution-checksum`](#set-distribution-checksum) | Whether to set the `distributionSha256Sum` property. | No | `true` |
-| [`distributions-base-url`](#distributions-base-url) | Set a custom url to download the Gradle Wrapper zip file from. | No | (empty) |
+| [`distributions-base-url`](#distributions-base-url) | Custom base URL to download the Gradle distribution zip file from. | No | (empty) |
 | [`release-channel`](#release-channel) | Which Gradle release channel to use: either `stable` or `release-candidate`. | No | `stable` |
-| [`merge-method`](#merge-method) | Which merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request). Valid values include `MERGE`, `REBASE`, or `SQUASH`.  If unset, automerge will not be enabled on opened PRs. | No | (unset) No auto-merge |
-| [`pr-title-template`](#pr-title-template) | The template to use for the title of the pull request created by this action | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
-| [`pr-message-template`](#pr-message-template) | The template to use for the description of the pull request created by this action | No | (empty) |
-| [`commit-message-template`](#commit-message-template) | The template to use for the commit message created by this action | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
+| [`merge-method`](#merge-method) | Which merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/automatically-merging-a-pull-request). Valid values include `MERGE`, `REBASE`, or `SQUASH`. If unset, auto-merge will not be enabled on opened PRs. | No | (unset) No auto-merge |
+| [`pr-title-template`](#pr-title-template) | The template to use for the title of the pull request created by this action. | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
+| [`pr-message-template`](#pr-message-template) | The template to use for the description of the pull request created by this action. | No | (empty) |
+| [`commit-message-template`](#commit-message-template) | The template to use for the commit message created by this action. | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
 
 ---
 
@@ -162,7 +166,7 @@ This is the list of supported inputs:
 | --- | --- | --- | --- |
 | `repo-token` | `GITHUB_TOKEN` or a Personal Access Token (PAT) with `repo` scope. | No | `GITHUB_TOKEN` |
 
-Set the authorisation token used by the action to perform tasks through the
+Set the authorization token used by the action to perform tasks through the
 GitHub API and to execute authenticated git commands.
 
 If empty, it defaults to the `GITHUB_TOKEN` that is installed in your
@@ -177,16 +181,16 @@ Note that, when using the `GITHUB_TOKEN`, Pull Requests created by the Update
 Gradle Wrapper action cannot trigger any workflow run in your repository. This
 is a restriction of GitHub Actions to avoid accidentally creating recursive
 workflow runs ([read
-more](https://docs.github.com/en/actions/reference/events-that-trigger-workflows#triggering-new-workflows-using-a-personal-access-token)).
+more](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)).
 
 So, for example, if you have any `on: pull_request` or `on: push` workflow that
 runs CI checks on Pull Requests, they won't be triggered if the `repo-token` is
 left empty or if you set it to `GITHUB_TOKEN`.
 
 The recommended workaround is to [create a Personal Access Token
-(PAT)](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token)
+(PAT)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 with `repo` scope and add it [as a
-secret](https://docs.github.com/en/actions/reference/encrypted-secrets#creating-encrypted-secrets-for-a-repository)
+secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 into your repository. Then, set the `repo-token` to access your secret PAT:
 
 ```yaml
@@ -250,7 +254,7 @@ with:
     team2
 ```
 
-Note that you might need to use a Personal Access Token (PAT) as `repo-token` in order to request a review from a team in your organisation.
+Note that you might need to use a Personal Access Token (PAT) as `repo-token` in order to request a review from a team in your organization.
 
 ---
 
@@ -278,7 +282,7 @@ with:
     dependencies
 ```
 
-Label names can include spaces. Note that the action will create a label if it doesn't already exist within your organisation.
+Label names can include spaces. Note that the action will create a label if it doesn't already exist within your organization.
 
 ---
 
@@ -288,7 +292,7 @@ Label names can include spaces. Note that the action will create a label if it d
 | --- | --- | --- | --- |
 | `base-branch` | Base branch where the action will run and update the Gradle Wrapper. | No | The default branch name of your repository. |
 
-The name of the branch used as a base when running the update process. The action will switch (i.e. `git checkout`) to this branch before updating the `gradle-wrapper.jar` file. By default the repository's "[default branch](https://docs.github.com/en/github/setting-up-and-managing-your-github-user-account/managing-the-default-branch-name-for-your-repositories)" is used (most commonly `master`).
+The name of the branch used as a base when running the update process. The action will switch (i.e. `git checkout`) to this branch before updating the `gradle-wrapper.jar` file. By default the repository's "[default branch](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-default-branch-name-for-your-repositories)" is used (most commonly `main`).
 
 ```yaml
 with:
@@ -301,9 +305,9 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `target-branch` | Branch to create Pull Requests against. | No | The default branch name of your repository. |
+| `target-branch` | Branch to create the Pull Request against. | No | The default branch name of your repository. |
 
-The name of the branch to push changes into. By default the repository's "[default branch](https://docs.github.com/en/github/setting-up-and-managing-your-github-user-account/managing-the-default-branch-name-for-your-repositories)" is used (most commonly `master`).
+The name of the branch to push changes into. By default the repository's "[default branch](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-default-branch-name-for-your-repositories)" is used (most commonly `main`).
 
 For example:
 
@@ -320,7 +324,7 @@ with:
 | --- | --- | --- | --- |
 | `paths` | List of paths where to search for Gradle Wrapper files (comma or newline-separated). | No | (empty) |
 
-By default all Gradle Wrapper files in the source tree will be autodiscovered and considered for update. Use `paths` to provide a specific list of paths where to look for `gradle-wrapper.jar`.
+By default all Gradle Wrapper files in the source tree will be autodiscovered and considered for update. Use `paths` to provide a specific list of paths in which to look for `gradle-wrapper.jar`.
 
 For example, use a comma-separated list:
 
@@ -338,7 +342,7 @@ with:
     project-backend/**
 ```
 
-This input accepts glob patterns that use characters like `*` and `**`, for more information see [GitHub's cheat sheet](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet).
+This input accepts glob patterns that use characters like `*` and `**`, for more information see [GitHub's cheat sheet](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet).
 
 `paths` and `paths-ignore` can be used together. `paths` is always evaluated before `paths-ignore`, look at [this example](#using-paths-and-paths-ignore-together).
 
@@ -368,7 +372,7 @@ with:
     project-examples/**
 ```
 
-This input accepts glob patterns that use characters like `*` and `**`, for more information see [GitHub's cheat sheet](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet).
+This input accepts glob patterns that use characters like `*` and `**`, for more information see [GitHub's cheat sheet](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet).
 
 `paths` and `paths-ignore` can be used together. `paths-ignore` is always evaluated after `paths`, look at [this example](#using-paths-and-paths-ignore-together).
 
@@ -381,7 +385,7 @@ This input accepts glob patterns that use characters like `*` and `**`, for more
 | `set-distribution-checksum` | Whether to set the `distributionSha256Sum` property. | No | `true` |
 
 The Gradle Wrapper provides a way to increase security against attackers
-tampering with the Gradle distribuition file you download locally.
+tampering with the Gradle distribution file you download locally.
 If the `distributionSha256Sum` property is added to
 `gradle-wrapper.properties`, Gradle will report a build failure in case the
 specified checksum doesn't match the checksum of the distribution downloaded
@@ -389,7 +393,7 @@ from server (this is only performed once, the first time you download a new
 Gradle version).
 
 The Update Gradle Wrapper action sets the expected checksum for you. If you
-want to disable this behaviour change the `set-distribution-checksum` input
+want to disable this behavior change the `set-distribution-checksum` input
 to `false`.
 
 It is not recommended to change this value unless you've got a very specific
@@ -408,7 +412,7 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `distributions-base-url` | Set a custom url to download the Gradle Wrapper zip file from. | No | (empty) |
+| `distributions-base-url` | Custom base URL to download the Gradle distribution zip file from. | No | (empty) |
 
 The base url to download the Gradle Wrapper zip file from. By default, the Gradle Wrapper update mechanism will download any newer version from the official repository.
 
@@ -425,7 +429,7 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `release-channel` | Which release channel to use: `stable` or `release-candidate`. | No | `stable` |
+| `release-channel` | Which Gradle release channel to use: either `stable` or `release-candidate`. | No | `stable` |
 
 Gradle's release channel used to update. By default `stable` is used which corresponds to the latest stable release.
 Alternatively, `release-candidate` can be used to update to the most recent release candidate.
@@ -443,9 +447,9 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| [`merge-method`](#merge-method) | Which merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request). Valid values include `MERGE`, `REBASE`, or `SQUASH`.  If unset, automerge will not be enabled on opened PRs. | No | (unset) No auto-merge |
+| `merge-method` | Which merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/automatically-merging-a-pull-request). Valid values include `MERGE`, `REBASE`, or `SQUASH`. If unset, auto-merge will not be enabled on opened PRs. | No | (unset) No auto-merge |
 
-The merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request). By default auto-merge will not be enabled; set this to one of the valid merge methods to enable auto-merge.
+The merge method to use for [auto-merge](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/automatically-merging-a-pull-request). By default auto-merge will not be enabled; set this to one of the valid merge methods to enable auto-merge.
 
 For example:
 
@@ -460,7 +464,7 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `pr-title-template` | The template to use for the title of the pull request created by this action | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
+| `pr-title-template` | The template to use for the title of the pull request created by this action. | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
 
 This input is used for the title of the pull request created by this action. This allows, for example, for better integration into repositories which make use of commit message patterns like [Conventional Commits](https://www.conventionalcommits.org/).
 
@@ -481,7 +485,7 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `pr-message-template` | The template to use for the description of the pull request created by this action | No | (empty) |
+| `pr-message-template` | The template to use for the description of the pull request created by this action. | No | (empty) |
 
 This input is used for the description of the pull request created by this action.
 
@@ -502,7 +506,7 @@ with:
 
 | Name | Description | Required | Default |
 | --- | --- | --- | --- |
-| `commit-message-template` | The template to use for the commit message created by this action | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
+| `commit-message-template` | The template to use for the commit message created by this action. | No | `Update Gradle Wrapper from %sourceVersion% to %targetVersion%` |
 
 This input is used for the message of the commit created by this action. This allows for better integration into
 repositories which make use of commit message patterns like [Conventional Commits](https://www.conventionalcommits.org/).
@@ -542,7 +546,7 @@ on:
 ```
 
 Use the [POSIX cron
-syntax](https://docs.github.com/en/actions/reference/events-that-trigger-workflows#scheduled-events)
+syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 to specify your preferred time or frequency (tip: check your value is correct
 with [crontab guru](https://crontab.guru/examples.html)).
 
@@ -550,7 +554,7 @@ It is not recommended to run the action more frequently than once a day.
 
 ### Targeting a custom branch
 
-The action will create Pull Requests against the "[default branch](https://docs.github.com/en/github/setting-up-and-managing-your-github-user-account/managing-the-default-branch-name-for-your-repositories)" of your repository (say, `master` or any other branch you've configured).
+The action will create Pull Requests against the "[default branch](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-default-branch-name-for-your-repositories)" of your repository (say, `main` or any other branch you've configured).
 
 If you want Pull Requests to be created against a non-default branch use the `target-branch` input:
 
@@ -581,7 +585,7 @@ with:
 
 ### Using `paths` and `paths-ignore` together
 
-`paths` and `paths-ignore` works as allowlist and blocklist systems. The evaluation rule is as follows:
+`paths` and `paths-ignore` work as an allowlist and a blocklist. The evaluation rule is as follows:
 
 - the source tree is searched for all `gradle-wrapper.jar` files and the list is passed to the next step
 - if `paths` is not empty, the paths that match the specified patterns are passed to the next step
@@ -601,13 +605,13 @@ with:
 
 By default, if the `repo-token` input is left empty or if you set it to `GITHUB_TOKEN`, Pull Requests created by the Update Gradle Wrapper action do not trigger any other workflow. So, for example, if you have any `on: pull_request` or `on: push` workflow that runs CI checks on Pull Requests, they won't normally be triggered.
 
-This is a restriction imposed by GitHub Actions to avoid accidentally creating recursive workflow runs ([read more](https://docs.github.com/en/actions/reference/events-that-trigger-workflows#triggering-new-workflows-using-a-personal-access-token)).
+This is a restriction imposed by GitHub Actions to avoid accidentally creating recursive workflow runs ([read more](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)).
 
 Here is what you can do to trigger additional workflows:
 
 - Manual trigger: when you use the default `GITHUB_TOKEN` the Pull Request won't run any of the configured workflows, but you can manually close and immediately reopen the Pull Request to trigger the `on: pull_request` workflows.
 
-- Use a [Personal Access Token](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token): create a PAT with the `repo` scope and add it [as a secret](https://docs.github.com/en/actions/reference/encrypted-secrets#creating-encrypted-secrets-for-a-repository) into your repository. Then configure the [`repo-token`](#repo-token) input to use such encrypted secret. Note that the Pull Request author will be set to the GitHub user that the PAT belongs to: as Pull Request author, this user cannot be assigned as reviewer and cannot approve it.
+- Use a [Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens): create a PAT with the `repo` scope and add it [as a secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) into your repository. Then configure the [`repo-token`](#repo-token) input to use such encrypted secret. Note that the Pull Request author will be set to the GitHub user that the PAT belongs to: as Pull Request author, this user cannot be assigned as reviewer and cannot approve it.
 
 - Use a Personal Access Token of a dedicated account: use a PAT that belongs to a machine account with collaborator access to your repository.
 
@@ -624,7 +628,7 @@ with.
 
 It is totally safe to disable the warning in Android Studio, just choose the option:
 
-> Use "..." as checksum for https://.../gradle-6.6.1-bin.zip and sync project
+> Use "..." as checksum for https://.../gradle-x.y.z-bin.zip and sync project
 
 On the other hand, if for some reason you prefer to avoid the
 `distributionSha256Sum` property being set automatically by the action use the
@@ -640,12 +644,20 @@ with:
 
 Debug logs are disabled by default in GitHub actions. To see any debug output
 in the workflow execution logs, [add a
-secret](https://docs.github.com/en/actions/configuring-and-managing-workflows/creating-and-storing-encrypted-secrets)
+secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 named `ACTIONS_STEP_DEBUG` with value `true` in your repository.
 
 ![Adding a
 secret](https://user-images.githubusercontent.com/316923/93029810-598bb000-f61e-11ea-914d-822fb44b2128.png
 "Add the secret ACTIONS_STEP_DEBUG to your repository")
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the list of changes in each release.
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
