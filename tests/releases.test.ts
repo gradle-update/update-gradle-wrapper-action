@@ -12,9 +12,25 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import nock from 'nock';
+import {jest} from '@jest/globals';
 
-import {Releases} from '../src/releases';
+import nock from 'nock';
+import * as path from 'path';
+import {fileURLToPath} from 'url';
+
+import {coreMock} from './mocks/core';
+
+import type {Releases} from '../src/releases';
+
+jest.unstable_mockModule('@actions/core', coreMock);
+
+const {Releases} = await import('../src/releases');
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const BIN_SUM = 'a'.repeat(64);
+const ALL_SUM = 'b'.repeat(64);
+const WRAPPER_SUM = 'c'.repeat(64);
 
 let releases: Releases;
 
@@ -36,24 +52,24 @@ describe('fetchReleaseInformation', () => {
         'Content-Type': 'application/json'
       })
       .get('/distributions/gradle-6.6.1-bin.zip.sha256')
-      .reply(200, 'sha256-sum-of-bin-dist', {
+      .reply(200, BIN_SUM, {
         'Content-Type': 'application/octet-stream'
       })
       .get('/distributions/gradle-6.6.1-all.zip.sha256')
-      .reply(200, 'sha256-sum-of-all-dist', {
+      .reply(200, ALL_SUM, {
         'Content-Type': 'application/octet-stream'
       })
       .get('/distributions/gradle-6.6.1-wrapper.jar.sha256')
-      .reply(200, 'sha256-sum-of-wrapper-jar', {
+      .reply(200, WRAPPER_SUM, {
         'Content-Type': 'application/octet-stream'
       });
 
     const current = await releases.fetchReleaseInformation('stable');
 
     expect(current.version).toEqual('6.6.1');
-    expect(current.binChecksum).toEqual('sha256-sum-of-bin-dist');
-    expect(current.allChecksum).toEqual('sha256-sum-of-all-dist');
-    expect(current.wrapperChecksum).toEqual('sha256-sum-of-wrapper-jar');
+    expect(current.binChecksum).toEqual(BIN_SUM);
+    expect(current.allChecksum).toEqual(ALL_SUM);
+    expect(current.wrapperChecksum).toEqual(WRAPPER_SUM);
 
     nockScope.done();
   });
@@ -65,24 +81,24 @@ describe('fetchReleaseInformation', () => {
         'Content-Type': 'application/json'
       })
       .get('/distributions/gradle-7.0-rc-2-bin.zip.sha256')
-      .reply(200, 'sha256-sum-of-bin-dist', {
+      .reply(200, BIN_SUM, {
         'Content-Type': 'application/octet-stream'
       })
       .get('/distributions/gradle-7.0-rc-2-all.zip.sha256')
-      .reply(200, 'sha256-sum-of-all-dist', {
+      .reply(200, ALL_SUM, {
         'Content-Type': 'application/octet-stream'
       })
       .get('/distributions/gradle-7.0-rc-2-wrapper.jar.sha256')
-      .reply(200, 'sha256-sum-of-wrapper-jar', {
+      .reply(200, WRAPPER_SUM, {
         'Content-Type': 'application/octet-stream'
       });
 
     const current = await releases.fetchReleaseInformation('release-candidate');
 
     expect(current.version).toEqual('7.0-rc-2');
-    expect(current.binChecksum).toEqual('sha256-sum-of-bin-dist');
-    expect(current.allChecksum).toEqual('sha256-sum-of-all-dist');
-    expect(current.wrapperChecksum).toEqual('sha256-sum-of-wrapper-jar');
+    expect(current.binChecksum).toEqual(BIN_SUM);
+    expect(current.allChecksum).toEqual(ALL_SUM);
+    expect(current.wrapperChecksum).toEqual(WRAPPER_SUM);
 
     nockScope.done();
   });
@@ -114,13 +130,98 @@ describe('fetchReleaseInformation', () => {
         'Content-Type': 'application/json'
       })
       .get('/distributions/gradle-6.6.1-bin.zip.sha256')
-      .reply(200, 'sha256-sum-of-bin-dist', {
+      .reply(200, BIN_SUM, {
         'Content-Type': 'application/octet-stream'
       })
       .get('/distributions/gradle-6.6.1-all.zip.sha256')
       .reply(404);
 
     await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow();
+
+    nockScope.done();
+  });
+
+  it('throws error if a checksum is not a valid SHA-256 value', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/current')
+      .replyWithFile(200, `${__dirname}/fixtures/current.ok.json`, {
+        'Content-Type': 'application/json'
+      })
+      .get('/distributions/gradle-6.6.1-bin.zip.sha256')
+      .reply(200, '<html>not a checksum</html>');
+
+    await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow(
+      'Invalid SHA-256 checksum'
+    );
+
+    nockScope.done();
+  });
+
+  it('throws error if a checksum endpoint returns an error status with a valid-looking body', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/current')
+      .replyWithFile(200, `${__dirname}/fixtures/current.ok.json`, {
+        'Content-Type': 'application/json'
+      })
+      .get('/distributions/gradle-6.6.1-bin.zip.sha256')
+      .reply(404, BIN_SUM);
+
+    await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow(
+      'HTTP 404'
+    );
+
+    nockScope.done();
+  });
+
+  it('throws error if the release version is not well formed', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/current')
+      .reply(200, {
+        version: '1.0; rm -rf /',
+        checksumUrl:
+          'https://services.gradle.org/distributions/gradle-1.0-bin.zip.sha256',
+        wrapperChecksumUrl:
+          'https://services.gradle.org/distributions/gradle-1.0-wrapper.jar.sha256'
+      });
+
+    await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow(
+      'Unexpected Gradle version'
+    );
+
+    nockScope.done();
+  });
+
+  it('throws error if a checksum URL points to an untrusted host', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/current')
+      .reply(200, {
+        version: '6.6.1',
+        checksumUrl: 'https://evil.example.com/gradle-6.6.1-bin.zip.sha256',
+        wrapperChecksumUrl:
+          'https://services.gradle.org/distributions/gradle-6.6.1-wrapper.jar.sha256'
+      });
+
+    await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow(
+      'Untrusted checksum URL'
+    );
+
+    nockScope.done();
+  });
+
+  it('throws error if a checksum URL does not use https', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/current')
+      .reply(200, {
+        version: '6.6.1',
+        checksumUrl:
+          'http://services.gradle.org/distributions/gradle-6.6.1-bin.zip.sha256',
+        wrapperChecksumUrl:
+          'https://services.gradle.org/distributions/gradle-6.6.1-wrapper.jar.sha256'
+      });
+
+    await expect(releases.fetchReleaseInformation('stable')).rejects.toThrow(
+      'Untrusted checksum URL'
+    );
 
     nockScope.done();
   });

@@ -5,8 +5,7 @@ on:
   pull_request:
   push:
     branches:
-      - master
-
+      - main
 
 permissions: {}
 
@@ -14,16 +13,16 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20
+          node-version: 24
       - run: |
           if [ ! -f dist/index.js ]; then
             echo "Missing dist file"
-            ls -l dist/
+            ls -l dist/ || true
             exit 1
           fi
       - run: npm ci
@@ -33,9 +32,10 @@ jobs:
       - run: npm run test
       - run: npm run pack
       - run: |
-          if [ "$(git diff --name-only | wc -l)" -gt "0" ]; then
-            echo "Detected uncommitted changes to:"
-            git diff
+          if [ -n "$(git status --porcelain dist/)" ]; then
+            echo "Detected uncommitted changes in dist/:"
+            git status --porcelain dist/
+            git diff dist/
             exit 1
           fi
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
