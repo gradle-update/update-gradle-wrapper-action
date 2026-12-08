@@ -42830,6 +42830,9 @@ and [\`team-reviewers\`](https://github.com/gradle-update/update-gradle-wrapper-
 ;// CONCATENATED MODULE: ./lib/releases.js
 
 
+const ALLOWED_CHECKSUM_HOSTS = ['services.gradle.org', 'downloads.gradle.org'];
+const VERSION_PATTERN = /^\d+(\.\d+){1,2}(-[0-9A-Za-z]+)*$/;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/i;
 class Releases {
     client = new lib_HttpClient('Update Gradle Wrapper Action');
     async fetchReleaseInformation(releaseChannel) {
@@ -42846,6 +42849,9 @@ class Releases {
             core_debug(`current?: ${data.current}`);
             const version = data.version;
             core_debug(`version ${version}`);
+            if (typeof version !== 'string' || !VERSION_PATTERN.test(version)) {
+                throw new Error(`Unexpected Gradle version: ${String(version)}`);
+            }
             core_debug(`checksumUrl: ${data.checksumUrl}`);
             const distBinChecksum = await this.fetch(data.checksumUrl);
             core_debug(`distBinChecksum ${distBinChecksum}`);
@@ -42866,11 +42872,27 @@ class Releases {
         throw new Error('Unable to fetch release data');
     }
     async fetch(url) {
+        this.assertTrustedUrl(url);
         const response = await this.client.get(url);
-        core_debug(`statusCode: ${response.message.statusCode}`);
-        const body = await response.readBody();
+        const statusCode = response.message.statusCode ?? 0;
+        core_debug(`statusCode: ${statusCode}`);
+        const body = (await response.readBody()).trim();
         core_debug(`body: ${body}`);
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new Error(`Unable to fetch checksum from ${url}: HTTP ${statusCode}`);
+        }
+        if (!SHA256_PATTERN.test(body)) {
+            throw new Error(`Invalid SHA-256 checksum received from ${url}`);
+        }
         return body;
+    }
+    assertTrustedUrl(url) {
+        const parsed = URL.canParse(url) ? new URL(url) : undefined;
+        if (!parsed ||
+            parsed.protocol !== 'https:' ||
+            !ALLOWED_CHECKSUM_HOSTS.includes(parsed.hostname)) {
+            throw new Error(`Untrusted checksum URL: ${url}`);
+        }
     }
 }
 
