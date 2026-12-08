@@ -42668,7 +42668,6 @@ class MainAction {
     async run() {
         try {
             setMainActionExecuted();
-            core_debug(JSON.stringify(process.env, null, 2));
             await setup(this.inputs);
             const releaseChannel = this.inputs.releaseChannel;
             const targetRelease = await this.releases.fetchReleaseInformation(releaseChannel);

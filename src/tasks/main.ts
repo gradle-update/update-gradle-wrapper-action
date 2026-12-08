@@ -40,8 +40,6 @@ export class MainAction {
     try {
       store.setMainActionExecuted();
 
-      core.debug(JSON.stringify(process.env, null, 2));
-
       await gitAuth.setup(this.inputs);
 
       const releaseChannel = this.inputs.releaseChannel;
