@@ -6,9 +6,13 @@ updates:
       default-days: 7
     schedule:
       interval: 'weekly'
+    commit-message:
+      prefix: 'chore(deps)'
   - package-ecosystem: 'github-actions'
     directory: '/'
     cooldown:
       default-days: 7
     schedule:
       interval: 'weekly'
+    commit-message:
+      prefix: 'chore(deps)'
