@@ -64,7 +64,12 @@ export default tseslint.config(
       'import/no-unresolved': [
         'error',
         {
-          ignore: ['@octokit', '@typescript-eslint', '^typescript-eslint$']
+          ignore: [
+            '@octokit',
+            '^@stylistic/eslint-plugin$',
+            '@typescript-eslint',
+            '^typescript-eslint$'
+          ]
         }
       ],
 
