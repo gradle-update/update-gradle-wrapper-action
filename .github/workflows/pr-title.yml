@@ -13,7 +13,7 @@ permissions: {}
 
 jobs:
   conventional-commits:
-    name: Check conventional commit title
+    name: pr-title
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
