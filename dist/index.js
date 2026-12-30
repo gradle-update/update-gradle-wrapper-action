@@ -42841,6 +42841,12 @@ class Releases {
             : 'https://services.gradle.org/versions/current';
         const response = await this.client.getJson(requestUrl);
         core_debug(`statusCode: ${response.statusCode}`);
+        if (releaseChannel === 'release-candidate' &&
+            response.result &&
+            Object.keys(response.result).length === 0) {
+            core_debug('No active release candidate found, falling back to stable channel');
+            return await this.fetchReleaseInformation('stable');
+        }
         return await this.mapResponse(response);
     }
     async mapResponse(response) {

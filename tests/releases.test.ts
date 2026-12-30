@@ -103,6 +103,43 @@ describe('fetchReleaseInformation', () => {
     nockScope.done();
   });
 
+  it('falls back to current release when release-candidate endpoint returns empty object', async () => {
+    const nockScope = nock('https://services.gradle.org')
+      .get('/versions/release-candidate')
+      .reply(
+        200,
+        {},
+        {
+          'Content-Type': 'application/json'
+        }
+      )
+      .get('/versions/current')
+      .replyWithFile(200, `${__dirname}/fixtures/current.ok.json`, {
+        'Content-Type': 'application/json'
+      })
+      .get('/distributions/gradle-6.6.1-bin.zip.sha256')
+      .reply(200, BIN_SUM, {
+        'Content-Type': 'application/octet-stream'
+      })
+      .get('/distributions/gradle-6.6.1-all.zip.sha256')
+      .reply(200, ALL_SUM, {
+        'Content-Type': 'application/octet-stream'
+      })
+      .get('/distributions/gradle-6.6.1-wrapper.jar.sha256')
+      .reply(200, WRAPPER_SUM, {
+        'Content-Type': 'application/octet-stream'
+      });
+
+    const current = await releases.fetchReleaseInformation('release-candidate');
+
+    expect(current.version).toEqual('6.6.1');
+    expect(current.binChecksum).toEqual(BIN_SUM);
+    expect(current.allChecksum).toEqual(ALL_SUM);
+    expect(current.wrapperChecksum).toEqual(WRAPPER_SUM);
+
+    nockScope.done();
+  });
+
   it('throws error if remote server is unavailable', async () => {
     const nockScope = nock('https://services.gradle.org')
       .get('/versions/current')
