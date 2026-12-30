@@ -55,7 +55,7 @@ interface ReleaseData {
 export class Releases {
   private client = new HttpClient('Update Gradle Wrapper Action');
 
-  async fetchReleaseInformation(releaseChannel: string) {
+  async fetchReleaseInformation(releaseChannel: string): Promise<Release> {
     const requestUrl =
       releaseChannel === 'release-candidate'
         ? 'https://services.gradle.org/versions/release-candidate'
@@ -66,6 +66,17 @@ export class Releases {
       requestUrl
     );
     core.debug(`statusCode: ${response.statusCode}`);
+
+    if (
+      releaseChannel === 'release-candidate' &&
+      response.result &&
+      Object.keys(response.result).length === 0
+    ) {
+      core.debug(
+        'No active release candidate found, falling back to stable channel'
+      );
+      return await this.fetchReleaseInformation('stable');
+    }
 
     return await this.mapResponse(response);
   }
